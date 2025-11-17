@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Chatbot Professionnel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {box-sizing: border-box; margin: 0; padding: 0;}
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-container {
+      width: 400px;
+      max-width: 90%;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #4a90e2;
+      color: #fff;
+      padding: 15px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 18px;
+    }
+    #chat {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background: #f9f9f9;
+    }
+    .message {
+      margin: 10px 0;
+      max-width: 75%;
+      padding: 10px 15px;
+      border-radius: 20px;
+      word-wrap: break-word;
+      position: relative;
+      font-size: 14px;
+    }
+    .user {
+      background: #4a90e2;
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 0;
+    }
+    .bot {
+      background: #e5e5ea;
+      color: #000;
+      align-self: flex-start;
+      border-bottom-left-radius: 0;
+    }
+    .chat-input {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #ddd;
+      background: #fff;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px 15px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 14px;
+    }
+    .chat-input button {
+      background: #4a90e2;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      margin-left: 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .chat-input button:hover {
+      background: #357ab8;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">Chatbot</div>
+    <div id="chat"></div>
+    <div class="chat-input">
+      <input id="msg" type="text" placeholder="Écris un message..."/>
+      <button id="send">Envoyer</button>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("msg");
+
+    document.getElementById("send").onclick = async () => {
+      const text = input.value.trim();
+      if(!text) return;
+      appendMessage('user', text);
+      input.value = '';
+      appendMessage('bot', '...', true);
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/chat', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({message: text, max_new_tokens: 60})
+        });
+        const data = await res.json();
+        updateLastBot(data.reply);
+      } catch (e) {
+        updateLastBot('Erreur: ' + e.message);
+      }
+    };
+
+    function appendMessage(cls, txt, loading=false){
+      const div = document.createElement('div');
+      div.className = 'message ' + cls;
+      div.textContent = txt;
+      chat.appendChild(div);
+      if(!loading) chat.scrollTop = chat.scrollHeight;
+    }
+
+    function updateLastBot(txt){
+      const items = chat.getElementsByClassName('bot');
+      if(items.length) items[items.length-1].textContent = txt;
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    input.addEventListener("keyup", function(e){
+      if(e.key === "Enter") document.getElementById("send").click();
+    });
+  </script>
+</body>
+</html>

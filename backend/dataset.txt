@@ -1,0 +1,11 @@
+Q: Comment créer une fonction en Python ?
+A: Utilise le mot-clé def, par exemple: def ma_fonction(): ...
+
+Q: Comment installer une bibliothèque Python ?
+A: Utilise pip: pip install nom_bibliothèque
+
+Q: Comment afficher un texte en Python ?
+A: Utilise print("Bonjour")
+
+Q: Comment déclarer une variable ?
+A: Utilise x = 5 ou nom = "texte"
